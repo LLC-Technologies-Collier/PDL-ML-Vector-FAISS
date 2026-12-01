@@ -51,6 +51,9 @@ BOOT:
 SV*
 flat_l2(int dim)
 CODE:
+    if (dim <= 0) {
+        croak("PDL::ML::Vector::FAISS::flat_l2 requires dim > 0");
+    }
     RETVAL = bless_index(aTHX_ pdl_faiss_new_flat_l2(dim));
 OUTPUT:
     RETVAL
@@ -58,6 +61,9 @@ OUTPUT:
 SV*
 flat_ip(int dim)
 CODE:
+    if (dim <= 0) {
+        croak("PDL::ML::Vector::FAISS::flat_ip requires dim > 0");
+    }
     RETVAL = bless_index(aTHX_ pdl_faiss_new_flat_ip(dim));
 OUTPUT:
     RETVAL
@@ -104,8 +110,14 @@ PPCODE:
     PDL->make_physical(q);
     PDL->make_physdims(q);
 
+    if (k <= 0) {
+        croak("PDL::ML::Vector::FAISS::Index::search requires k > 0");
+    }
     if (q->datatype != PDL_F || q->ndims != 2) {
         croak("PDL::ML::Vector::FAISS::Index::search requires a 2D float (dim x nq) ndarray");
+    }
+    if ((int)q->dims[0] != pdl_faiss_dim(idx)) {
+        croak("Query vector dimension mismatch: got %ld, expected %d", (long)q->dims[0], pdl_faiss_dim(idx));
     }
     int64_t nq = (int64_t)q->dims[1];
 
