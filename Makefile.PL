@@ -3,11 +3,30 @@ use strict;
 use warnings;
 use ExtUtils::MakeMaker;
 use ExtUtils::CppGuess;
-use Alien::FAISS;
 use PDL::Core::Dev;
 
-my $cflags       = Alien::FAISS->cflags // '';
-my $libs         = Alien::FAISS->libs   // '-lfaiss';
+sub _probe_faiss {
+    my $use_sys = $ENV{PDL_USE_SYSTEM_LIBS};
+    if (system('pkg-config', '--exists', 'faiss') == 0) {
+        my $cf = `pkg-config --cflags faiss`;
+        my $lb = `pkg-config --libs faiss`;
+        chomp($cf, $lb);
+        return ($cf, $lb, 1) if $? == 0 && length($lb);
+    }
+    if ($use_sys || -f '/usr/include/faiss/Index.h') {
+        for my $inc ('/usr/include', '/usr/local/include') {
+            return ('-I' . $inc, '-lfaiss', 1) if -f $inc . '/faiss/Index.h';
+        }
+        die 'PDL_USE_SYSTEM_LIBS set but system FAISS header (faiss/Index.h) not found; install libfaiss-dev' if $use_sys;
+    }
+    if (eval { require Alien::FAISS; 1 }) {
+        return (Alien::FAISS->cflags // '', Alien::FAISS->libs // '-lfaiss', 0);
+    }
+    warn "NA: FAISS C++ library not found via pkg-config, system headers, or Alien::FAISS. Install libfaiss-dev (Debian/Ubuntu) or Alien::FAISS from CPAN.\n";
+    exit 0;
+}
+
+my ($cflags, $libs, $using_system) = _probe_faiss();
 my $pdl_inc      = PDL::Core::Dev::PDL_INCLUDE();
 my $guess        = ExtUtils::CppGuess->new();
 my %cpp_opts     = $guess->makemaker_options();
@@ -23,7 +42,7 @@ WriteMakefile(
     LICENSE            => 'perl_5',
     MIN_PERL_VERSION   => '5.010',
     CONFIGURE_REQUIRES => {
-        'Alien::FAISS'        => '0.011',
+        ($using_system ? () : ('Alien::FAISS' => '0.011')),
         'ExtUtils::MakeMaker' => '0',
         'ExtUtils::CppGuess'  => '0.26',
         'PDL'                 => '2.080',
