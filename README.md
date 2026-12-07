@@ -13,7 +13,7 @@ FAISS vector similarity search bindings for PDL.
 #### Debian / Ubuntu (`apt`)
 ```bash
 sudo apt-get update
-sudo apt-get install -y perl cpanminus pdl pkg-config gcc g++ make libfaiss-dev
+sudo apt-get install -y perl cpanminus pdl pkg-config gcc g++ make libfaiss-dev libcrypt-dev libextutils-cppguess-perl
 ```
 
 #### RHEL / Rocky Linux / Fedora (`dnf`)
