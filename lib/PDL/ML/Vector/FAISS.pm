@@ -87,7 +87,7 @@ of dimension C<$dim>.
 =head1 TUTORIAL
 
 This tutorial translates the classic FAISS FlatL2 / FlatIP quickstart into
-idiomatic Perl/PDL: creating an exact index, adding database vectors, and
+Perl/PDL: creating an exact index, adding database vectors, and
 running batched k-NN similarity search.
 
 In PDL, vector batches use C<(dim, n_vectors)> layout.
