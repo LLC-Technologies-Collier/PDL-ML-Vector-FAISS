@@ -1,6 +1,8 @@
 Revision history for PDL-ML-Vector-FAISS
 
 {{$NEXT}}
+
+0.017  2026-12-24
     - ci(windows): install Alien::FAISS configure dep before cpanm --installdeps
     - ci(windows): run windows-ci in cjacgoog/pdl-ml-ci-windows:5.42-pdl
     - ci: guard build-status IRC notification to PDLPorters
