@@ -14,10 +14,12 @@ approximate nearest-neighbor search over float32 PDL ndarrays.
 |],
 
 [act => q|
+use strict;
+use warnings;
 use PDL;
-use PDL::ML::Vector::FAISS;
+use PDL::ML::Vector::FAISS qw(flat_l2);
 
-# 4-dimensional database of 5 vectors (cols = dim, rows = vectors)
+# 4-dimensional database of 5 vectors (dim 0 = dim, dim 1 = vectors)
 my $db = float([
     [1, 0, 0, 0],
     [0, 1, 0, 0],
@@ -26,7 +28,7 @@ my $db = float([
     [0.9, 0.1, 0, 0],
 ]);
 
-my $index = PDL::ML::Vector::FAISS->new(dim => 4, metric => 'L2');
+my $index = flat_l2(4);
 $index->add($db);
 print "Indexed ", $index->ntotal, " vectors of dim 4\n";
 

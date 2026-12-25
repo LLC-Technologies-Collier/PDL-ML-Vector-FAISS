@@ -1,6 +1,7 @@
 Revision history for PDL-ML-Vector-FAISS
 
 {{$NEXT}}
+    - Fix PDL::Demos::FAISS to use exported flat_l2(4) instead of nonexistent ->new(dim => 4).
 
 0.017  2026-12-24
     - ci(windows): install Alien::FAISS configure dep before cpanm --installdeps
