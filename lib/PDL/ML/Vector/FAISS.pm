@@ -66,23 +66,90 @@ for fast L2 and inner-product k-NN vector search.
 
 =for ref
 
-Create a C<PDL::ML::Vector::FAISS::Index> using exact L2 (Euclidean) distance for vectors
-of dimension C<$dim>.
+Create an exact index that ranks vectors by squared L2 (Euclidean) distance.
 
 =for usage
 
     $index = flat_l2($dim);
 
+C<$dim> is the number of components in each vector. Returns an empty
+C<PDL::ML::Vector::FAISS::Index> object; see L</METHODS>. Dies if C<$dim> is
+not positive.
+
 =head2 flat_ip
 
 =for ref
 
-Create a C<PDL::ML::Vector::FAISS::Index> using exact inner-product similarity for vectors
-of dimension C<$dim>.
+Create an exact index that ranks vectors by inner product.
 
 =for usage
 
     $index = flat_ip($dim);
+
+The same as L</flat_l2>, except that the largest inner product ranks first. The
+vectors are not normalized. For cosine similarity, scale them to length 1
+first.
+
+=head1 METHODS
+
+These are methods of the C<PDL::ML::Vector::FAISS::Index> objects returned by
+L</flat_l2> and L</flat_ip>.
+
+=head2 add
+
+=for ref
+
+Add vectors to an index.
+
+=for usage
+
+    $index->add($vectors);
+
+C<$vectors> is a 2-D ndarray with dimensions C<(dim, n)>, converted to
+C<float>. For a single vector, use C<< $vector->dummy(1) >>. Vectors are
+numbered from 0 in the order they are added. Returns nothing. Dies if the
+ndarray is not 2-D or its first dimension does not match the index.
+
+=head2 search
+
+=for ref
+
+Find the nearest vectors for each query vector.
+
+=for usage
+
+    my ($distances, $indices) = $index->search($queries, $k);
+
+C<$queries> is a 2-D ndarray with dimensions C<(dim, n_queries)>, converted to
+C<float>. C<$k> is the number of results per query, 1 by default.
+
+Returns two ndarrays with dimensions C<(k, n_queries)>, best match first:
+C<float> distances and C<longlong> vector numbers. The distances are squared L2
+distances for L</flat_l2> and inner products for L</flat_ip>. If the index
+holds fewer than C<$k> vectors, the extra vector numbers are -1.
+
+Dies if C<$k> is negative, if the ndarray is not 2-D, or if its first dimension
+does not match the index.
+
+=head2 dim
+
+=for ref
+
+Return the number of components in each vector of an index.
+
+=for usage
+
+    my $dim = $index->dim;
+
+=head2 ntotal
+
+=for ref
+
+Return the number of vectors in an index.
+
+=for usage
+
+    my $n = $index->ntotal;
 
 =head1 TUTORIAL
 
@@ -131,7 +198,8 @@ tutorial.
 
 =head1 TYPES
 
-Supports standard real numeric PDL types (C<byte>, C<short>, C<long>, C<longlong>, C<float>, C<double> as supported by the underlying library). Complex types (C<cfloat>, C<cdouble>) are not supported by this backend.
+Vectors and queries of any real type are converted to C<float>, the only type
+the index stores. Complex types are not supported.
 
 =head1 SEE ALSO
 

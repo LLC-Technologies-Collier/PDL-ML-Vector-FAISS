@@ -10,6 +10,7 @@ faiss_bridge.cc
 faiss_bridge.h
 lib/PDL/ML/Vector/FAISS.pm
 t/02-tutorial-wolf-psort-knn.t
+t/pdldoc.t
 lib/PDL/Demos/FAISS.pm
 .perlcriticrc
 xt/01-critic.t
